@@ -70,3 +70,19 @@
 - A ação agora usa botão HTML nativo, compatível com mouse, trackpad e toque.
 - O reinício fecha a camada de derrota e reinicia a cena atual.
 - ESC não abre o menu de pausa enquanto a tela de derrota estiver aberta.
+
+
+## 1.4.9 — recuperação sem reiniciar a fase
+- Removido o botão/tela de **Tentar novamente**.
+- Quando a energia acaba na primeira fase, Sol recupera três pontos de vida automaticamente, no mesmo local.
+- A mensagem narrativa permanece: “O fragmento precisa recuperar o fôlego. Tente novamente, com calma.”
+- A recuperação mantém inimigos, objetivos, lembranças e progresso da fase; projéteis antigos são descartados e Sol recebe alguns segundos de invulnerabilidade.
+- Nas fases de combate do espaço e do núcleo, Sol também recupera as vidas no mesmo ponto, sem ser teleportado para o início.
+
+
+## 1.5.0 — recuperação automática confiável
+- Removida a expressão “Tente novamente” da mensagem para evitar que pareça um botão.
+- Recuperação de vida automática no mesmo local, sem reiniciar fase nem progresso.
+- Temporizador de recuperação migrado para `window.setTimeout`, independente do Phaser Clock.
+- Recuperação cancelada e limpa de forma segura se a cena for encerrada durante a mensagem.
+- Avisos nos chefes atualizados para não sugerir uma ação de retry.

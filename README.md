@@ -57,3 +57,15 @@ Os comandos de retorno ao menu principal reiniciam a página no mesmo endereço.
 ## Versão 1.4.8 — correção de tentar novamente
 
 A tela de derrota agora usa um botão HTML nativo para aceitar cliques e toques com mais confiabilidade. Ao selecionar **Tentar novamente**, a camada de derrota é fechada e a fase atual é reiniciada pelo Phaser. A tecla ESC não abre a pausa por cima da tela de derrota.
+
+
+## Versão 1.4.9 — recuperação automática
+Quando Sol perde toda a energia, não aparece mais uma opção de reiniciar a fase. A mensagem “O fragmento precisa recuperar o fôlego. Tente novamente, com calma.” aparece por alguns instantes; em seguida, Sol recupera a vida no mesmo local. Inimigos, objetivos e progresso permanecem. Nos confrontos das fases 4 e 5, as vidas também são restauradas sem teleportar Sol para o início; projéteis antigos são limpos e há um curto período de invulnerabilidade.
+
+
+## Versão 1.5.0 — recuperação automática sem botão
+
+- A expressão “Tente novamente” foi removida da mensagem para não parecer uma opção clicável.
+- Ao chegar a zero de vida, Sol recupera automaticamente 3 pontos no mesmo lugar, sem reiniciar fase ou progresso.
+- A mensagem é apenas visual e desaparece por temporizador nativo do navegador, sem depender do relógio ou de animações do Phaser.
+- Nos confrontos de chefe, o aviso também não apresenta opção de retry.

@@ -1,0 +1,46 @@
+{
+  "frameSize": {
+    "width": 128,
+    "height": 144
+  },
+  "columns": 4,
+  "rows": 2,
+  "sol": [
+    "hood-idle",
+    "walk-a",
+    "walk-b",
+    "dagger-attack",
+    "solar-spell",
+    "guard",
+    "dimmed-idle",
+    "hood-down-reveal"
+  ],
+  "venus": [
+    "dress-idle",
+    "dress-walk",
+    "staff-ready",
+    "staff-cast",
+    "adventurer-idle",
+    "adventurer-walk",
+    "staff-attack",
+    "dagger-stance"
+  ],
+  "bob": [
+    "alert",
+    "walk",
+    "run",
+    "sit",
+    "bark",
+    "bite-attack",
+    "affection",
+    "sleeping-in-seal"
+  ],
+  "sol_back": [
+    "back-walk-a",
+    "back-walk-b"
+  ],
+  "sol_back_revealed": [
+    "hood-down-back-walk-a",
+    "hood-down-back-walk-b"
+  ]
+}
