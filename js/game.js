@@ -1,6 +1,6 @@
 /*
  * SOL & VÊNUS — O FRAGMENTO DE LUZ
- * Versão 1.4.7: retorno ao menu reinicia a aplicação de forma limpa; rotas de capítulo mantidas e navegação de menu centralizada.
+ * Versão 1.4.8: botão Tentar Novamente usa interface HTML nativa e reinicia a fase de forma confiável.
  *
  * Sol, Vênus e Bob usam atlases pixel art dedicados, com quadros alinhados em spritesheets 4×2.
  * A música de fundo é uma composição instrumental sintetizada para este projeto.
@@ -190,6 +190,74 @@ function resumePausedGameplay(scene) {
   const key = getSceneKey(scene);
   // ScenePlugin.resume() na própria cena pausada mantém o estado exato do jogo.
   scene.scene.resume(key);
+}
+
+function restartCurrentScene(scene) {
+  if (!scene || !scene.scene || scene._svRestartPending) return false;
+  scene._svRestartPending = true;
+  const sceneKey = getSceneKey(scene);
+  hideGameOverlay(scene);
+
+  if (typeof window !== 'undefined') {
+    window.__svNavigationInFlight = null;
+    window.__svGameOverlayState = null;
+  }
+
+  // Aguarda o evento de clique terminar antes de solicitar o restart ao Phaser.
+  // Assim o botão HTML não disputa o mesmo frame com os eventos de input do canvas.
+  const restart = () => {
+    try {
+      scene.scene.restart();
+    } catch (error) {
+      console.error('[Sol & Vênus] Restart da cena falhou; tentando pelo SceneManager:', error);
+      try {
+        gameInstance.scene.stop(sceneKey);
+        gameInstance.scene.start(sceneKey);
+      } catch (fallbackError) {
+        scene._svRestartPending = false;
+        console.error('[Sol & Vênus] Não foi possível reiniciar a fase:', fallbackError);
+      }
+    }
+  };
+
+  if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+    window.requestAnimationFrame(() => window.setTimeout(restart, 0));
+  } else {
+    setTimeout(restart, 0);
+  }
+  return true;
+}
+
+function showDefeatOverlay(scene) {
+  const root = getGameOverlay();
+  if (!root) return false;
+  root.dataset.owner = getSceneKey(scene);
+  if (typeof window !== 'undefined') {
+    window.__svGameOverlayState = { mode: 'defeat', ownerScene: scene };
+  }
+  root.innerHTML = `
+    <div class="sv-overlay-backdrop sv-defeat-backdrop">
+      <section class="sv-overlay-panel sv-defeat-panel" role="dialog" aria-modal="true" aria-labelledby="sv-defeat-title">
+        <div class="sv-overlay-heading"><span class="sv-heading-flourish">☼</span><h2 id="sv-defeat-title">A luz oscilou</h2><span class="sv-heading-flourish">☼</span></div>
+        <p class="sv-overlay-subtitle">O fragmento precisa recuperar o fôlego.<br>Tente novamente, com calma.</p>
+        <div class="sv-defeat-actions">
+          <button class="sv-ui-button sv-primary-button" type="button" data-action="retry">↻ TENTAR NOVAMENTE</button>
+        </div>
+      </section>
+    </div>`;
+  root.classList.add('is-visible');
+  root.setAttribute('aria-hidden', 'false');
+
+  const retryButton = root.querySelector('[data-action="retry"]');
+  retryButton?.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    restartCurrentScene(scene);
+  }, { once: true });
+
+  // Se a fase for reiniciada por outra ação, a camada de derrota não pode ficar presa.
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => hideGameOverlay(scene));
+  return true;
 }
 
 function showPauseOverlay(scene) {
@@ -977,6 +1045,8 @@ class FirstStageScene extends Phaser.Scene {
   }
 
   create() {
+    this._svRestartPending = false;
+    this._defeatShown = false;
     this.mode = 'trail'; // trail -> memory
     this.player = {
       x: 58, y: 174, speed: 82, facing: 1, backFacing: false, hp: 3,
@@ -1756,16 +1826,22 @@ class FirstStageScene extends Phaser.Scene {
   }
 
   showDefeat() {
-    if (this.dialogueOpen) return;
+    if (this.dialogueOpen || this._defeatShown) return;
     this.dialogueOpen = true;
-    const modal = this.add.container(0, 0).setDepth(35);
-    const shade = this.add.rectangle(240, 135, 480, 270, 0x080817, 0.7);
-    const frame = panel(this, 70, 77, 340, 116, 0.98);
-    const title = this.add.text(240, 101, 'A LUZ OSCILOU', { fontFamily: 'Trebuchet MS, Verdana, sans-serif', fontSize: '13px', color: '#ffe0a0' }).setOrigin(0.5);
-    const body = this.add.text(240, 133, 'O fragmento precisa recuperar o fôlego.\nTente novamente, com calma.', { fontFamily: 'Trebuchet MS, Verdana, sans-serif', fontSize: '10px', color: '#f7e9d1', align: 'center', lineSpacing: 5 }).setOrigin(0.5);
-    const retry = this.add.text(240, 171, 'TENTAR NOVAMENTE', { fontFamily: 'Trebuchet MS, Verdana, sans-serif', fontSize: '10px', color: '#ffda91', backgroundColor: '#50383a', padding: { x: 9, y: 5 } }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    modal.add([shade, frame, title, body, retry]);
-    retry.on('pointerdown', () => this.scene.restart());
+    this._defeatShown = true;
+    // O botão é HTML nativo, como os botões de capítulos e pausa.
+    // Isso torna o retry confiável com mouse, trackpad e toque em iOS/Android.
+    if (!showDefeatOverlay(this)) {
+      // Fallback visual caso a camada HTML não esteja disponível.
+      const modal = this.add.container(0, 0).setDepth(35);
+      const shade = this.add.rectangle(240, 135, 480, 270, 0x080817, 0.76);
+      const frame = panel(this, 70, 77, 340, 116, 0.98);
+      const title = this.add.text(240, 101, 'A LUZ OSCILOU', { fontFamily: 'Trebuchet MS, Verdana, sans-serif', fontSize: '13px', color: '#ffe0a0' }).setOrigin(0.5);
+      const body = this.add.text(240, 133, 'O fragmento precisa recuperar o fôlego.\nTente novamente, com calma.', { fontFamily: 'Trebuchet MS, Verdana, sans-serif', fontSize: '10px', color: '#f7e9d1', align: 'center', lineSpacing: 5 }).setOrigin(0.5);
+      const retry = this.add.text(240, 171, 'TENTAR NOVAMENTE', { fontFamily: 'Trebuchet MS, Verdana, sans-serif', fontSize: '10px', color: '#ffda91', backgroundColor: '#50383a', padding: { x: 9, y: 5 } }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      modal.add([shade, frame, title, body, retry]);
+      retry.on('pointerdown', () => restartCurrentScene(this));
+    }
   }
 
   showToast(message) {
@@ -4045,6 +4121,10 @@ if (typeof window !== 'undefined') {
     if (target && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName || ''))) return;
 
     const overlayState = window.__svGameOverlayState;
+    if (overlayState?.mode === 'defeat') {
+      event.preventDefault(); event.stopImmediatePropagation();
+      return;
+    }
     if (overlayState?.mode === 'pause' && overlayState.ownerScene?.scene) {
       event.preventDefault(); event.stopImmediatePropagation();
       resumePausedGameplay(overlayState.ownerScene);

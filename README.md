@@ -52,3 +52,8 @@ Os botões de menu, seleção de capítulos e pausa usam uma rota única baseada
 ## Retorno ao menu (1.4.7)
 
 Os comandos de retorno ao menu principal reiniciam a página no mesmo endereço. Isso limpa cenas Phaser que possam ter ficado pausadas após a navegação e faz o jogo iniciar novamente no menu. A seleção de capítulos continua abrindo capítulos diretamente.
+
+
+## Versão 1.4.8 — correção de tentar novamente
+
+A tela de derrota agora usa um botão HTML nativo para aceitar cliques e toques com mais confiabilidade. Ao selecionar **Tentar novamente**, a camada de derrota é fechada e a fase atual é reiniciada pelo Phaser. A tecla ESC não abre a pausa por cima da tela de derrota.

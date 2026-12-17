@@ -63,3 +63,10 @@
 - Corrigida a transição a partir de `PauseScene`: a fase suspensa é parada antes de iniciar capítulos/menu.
 - Removida a trava global por temporizador e adotada trava por cena, liberada no evento `SHUTDOWN`.
 - Cartões de capítulos passam a navegar pelo `scene key` explícito.
+
+
+## 1.4.8 — 17/12/2026
+- Corrigido o botão **Tentar novamente** da tela de derrota.
+- A ação agora usa botão HTML nativo, compatível com mouse, trackpad e toque.
+- O reinício fecha a camada de derrota e reinicia a cena atual.
+- ESC não abre o menu de pausa enquanto a tela de derrota estiver aberta.
